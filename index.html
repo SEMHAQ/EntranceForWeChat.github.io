@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业微信 - 我的名片</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        
+        body {
+            background-color: #f0f0f0;
+            color: #333;
+            line-height: 1.5;
+            padding-bottom: 70px;
+        }
+        
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            background-color: #f0f0f0;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* 页面标题 */
+        .page-title {
+            text-align: center;
+            padding: 15px 0;
+            font-size: 18px;
+            font-weight: 500;
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        
+        /* 用户信息卡片 - 增大尺寸 */
+        .user-card {
+            background-color: white;
+            margin: 15px;
+            padding: 25px; /* 增加内边距 */
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: relative;
+            min-height: 220px; /* 显著增加高度 */
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        
+        .user-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .user-card:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        /* 公司信息 - 左上角 */
+        .company {
+            position: absolute;
+            top: 25px; /* 调整位置 */
+            left: 25px;
+            font-size: 16px;
+            color: #666;
+            display: flex;
+            align-items: center;
+        }
+        
+        .company-icon {
+            width: 16px;
+            height: 16px;
+            margin-left: 5px;
+        }
+        
+        /* 头像 - 右上角，使用图片 */
+        .avatar {
+            position: absolute;
+            top: 25px; /* 调整位置 */
+            right: 25px;
+            width: 80px; /* 稍微增大头像 */
+            height: 80px;
+            border-radius: 8px;
+            background-color: #f0f0f0; /* 备用背景色 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+ 
+            overflow: hidden; /* 确保图片不溢出圆角 */
+        }
+        
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* 确保图片填充整个区域 */
+        }
+        
+        /* 姓名和职位 - 左下角 */
+        .user-info {
+            position: absolute;
+            bottom: 70px; /* 调整位置，增加与公司信息的间距 */
+            left: 25px;
+        }
+        
+        .name {
+            font-size: 22px; /* 稍微增大姓名字体 */
+            font-weight: bold;
+            margin-bottom: 3px; /* 减少与职位的间距 */
+            color: #333;
+        }
+        
+        .title {
+            font-size: 14px;
+            color: #666;
+            margin-top: 0;
+        }
+        
+        /* 对外名片 - 底部，有分隔线 */
+        .tag-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 18px 25px; /* 增加内边距 */
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .tag {
+            font-size: 12px;
+            color: #666;
+            background: none;
+            padding: 0;
+        }
+        
+        .tag-icons {
+            display: flex;
+            align-items: center;
+        }
+        
+        .tag-icon {
+            width: 16px;
+            height: 16px;
+            margin-left: 10px;
+        }
+        
+        /* 功能列表分组 */
+        .feature-group {
+            background-color: white;
+            margin: 15px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .feature-group + .feature-group {
+            margin-top: 15px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s;
+            min-height: 60px;
+        }
+        
+        .feature-item:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        /* 功能图标样式 */
+        .feature-img {
+            width: 40px;
+            height: 40px;
+            margin-right: 15px;
+            object-fit: cover;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+        
+        .feature-text {
+            flex: 1;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            display: flex;
+            border-top: 1px solid #e0e0e0;
+            max-width: 480px;
+            margin: 0 auto;
+            z-index: 100;
+            border-radius: 12px 12px 0 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            height: 70px;
+            padding: 5px 0;
+        }
+        
+        .nav-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px 0;
+        }
+        
+        .nav-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+            transition: transform 0.2s;
+        }
+        
+        .nav-img:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 页面标题 -->
+        <div class="page-title">我</div>
+        
+        <!-- 用户信息卡片 -->
+        <div class="user-card" id="nameCard" tabindex="0">
+            <div class="company">
+                韶关学院
+                <img src="icon.png" alt="图标" class="company-icon">
+            </div>
+            <div class="avatar">
+                <img src="avatar.jpg" alt="头像">
+            </div>
+            <div class="user-info">
+                <div class="name">黄金源</div>
+                <div class="title">学生</div>
+            </div>
+            <div class="tag-container">
+                <span class="tag">对外名片</span>
+                <div class="tag-icons">
+                    <img src="qrcode.png" alt="二维码" class="tag-icon">
+                    <img src="arrow.png" alt="箭头" class="tag-icon">
+                </div>
+            </div>
+        </div>
+        
+        <!-- 功能列表分组1 -->
+        <div class="feature-group">
+            <div class="feature-item">
+                <img src="home_pic/picture1.png" alt="收藏" class="feature-img">
+                <div class="feature-text">收藏</div>
+            </div>
+            <div class="feature-item">
+                <img src="home_pic/picture2.png" alt="红包" class="feature-img">
+                <div class="feature-text">红包</div>
+            </div>
+            <div class="feature-item">
+                <img src="home_pic/picture3.png" alt="通勤" class="feature-img">
+                <div class="feature-text">通勤</div>
+            </div>
+        </div>
+        
+        <!-- 功能列表分组2 -->
+        <div class="feature-group">
+            <div class="feature-item">
+                <img src="home_pic/picture4.png" alt="帮助" class="feature-img">
+                <div class="feature-text">帮助</div>
+            </div>
+            <div class="feature-item" style="border-bottom: none;">
+                <img src="home_pic/picture5.png" alt="设置" class="feature-img">
+                <div class="feature-text">设置</div>
+            </div>
+        </div>
+        
+        <!-- 底部导航 -->
+        <div class="bottom-nav">
+            <div class="nav-item">
+                <img src="nav_pic/picture1.png" alt="消息" class="nav-img">
+            </div>
+            <div class="nav-item">
+                <img src="nav_pic/picture2.png" alt="文档" class="nav-img">
+            </div>
+            <div class="nav-item">
+                <img src="nav_pic/picture3.png" alt="通讯录" class="nav-img">
+            </div>
+            <div class="nav-item">
+                <img src="nav_pic/picture4.png" alt="工作台" class="nav-img">
+            </div>
+            <div class="nav-item">
+                <img src="nav_pic/picture5.png" alt="我" class="nav-img">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 点击名片跳转功能
+        document.getElementById('nameCard').addEventListener('click', function() {
+            window.location.href = 'index2.html';
+        });
+        
+        // 点击名片跳转功能（键盘支持）
+        document.getElementById('nameCard').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                window.location.href = 'index2.html';
+            }
+        });
+        
+        // 功能项点击效果
+        document.querySelectorAll('.feature-item').forEach(item => {
+            item.addEventListener('click', function() {
+                this.style.backgroundColor = '#f0f0f0';
+                setTimeout(() => {
+                    this.style.backgroundColor = '';
+                }, 200);
+            });
+        });
+    </script>
+</body>
+</html>
